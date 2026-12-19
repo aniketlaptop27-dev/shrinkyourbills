@@ -18,8 +18,8 @@
 **Hours worked:** 4
 **Shipped today:** 6 MVP features, 14 required files.used the named the product ShrinkYourBills as planned. setted up Next.js + TypeScript + Tailwind and added CI (lint, type-check, tests) and built a sourced price catalog of 18 models from 6 providers then,, added the zod workload schema and 4 tests required and  deployed to Vercel (imported the github repo after pushing it); messaged people for customer conversations. Used ChatGPT to research prices then verified prices on the official pages myself. added, committed and pushed the project into my github repo
 **Learned:** Anthropic(claude) charges extra to write to the prompt cache and Groq's batch and caching discounts don't stack and DeepSeek has peak and off-peak prices, so I used peak to avoid overstating savings
-**Stuck on: **started late so i commited and pushed my CursorIDE project files around midnight, so 4 working days instead of 6 and so I prioritised,learnt that DeepSeek has no mid-tier model and Google fonts failed in the build, so I switched to system fonts
-**Tomorrow:** Build the cost engine (downgrade, caching, batch, routing, 20% committed discount, no double-counting) with tests; start MODEL_TIERS.md; first customer conversation
+**Stuck on:** started late so i commited and pushed my CursorIDE project files around midnight, so 4 working days instead of 6 and so I prioritised,learnt that DeepSeek has no mid-tier model and Google fonts failed in the build, so I switched to system fonts
+**Tomorrow:** Build the cost engine (downgrade, caching, batch, routing, 20% committed discount, no double-counting) with tests then start MODEL_TIERS.md then document the customer conversation
 
 ## Day 4 — 2026-12-21
 **Hours worked:** 
