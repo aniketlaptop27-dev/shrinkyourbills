@@ -22,11 +22,11 @@
 **Tomorrow:** Build the cost engine (downgrade, caching, batch, routing, 20% committed discount, no double-counting) with tests then start MODEL_TIERS.md then document the customer conversation
 
 ## Day 4 — 2026-12-21
-**Hours worked:** 
-**Shipped today:** 
-**Learned:** 
-**Stuck on:** 
-**Tomorrow:** 
+**Hours worked:** 2.5
+**Shipped today:** The cost engine named as src/lib/engine.ts, quality tiers per task in src/lib/tiers.ts, 9 engine tests including a double-count test and MODEL_TIERS.md with benchmark sources then i also ran tests in which 4 check the price list and 9 check the cost engine, therefore 13 tests pass and CI showed green.
+**Learned:** The order the levers are applied in changes the result. If caching is priced on the old model and the model is also switched, the same saving gets counted twice. So each lever is measured on what is left after the previous one and the savings add up exactly to the total then i also found that Mistral Large 4 scores only 24 on the Artificial Analysis index, so despite its name it's in the budget tier
+**Stuck on:** Tests failed at first with "'vitest' is not recognized" because node_modules wasn't installed in my folder. npm install fixed it. Also then i found out that 8 of the 18 models have no public benchmark score, so i had to place them by judgement and label them that way in MODEL_TIERS.md.
+**Tomorrow:** A workload form that keeps its data across reloads, plain-English intake with Gemini (validated with zod, with a manual fallback), and the results page with a per-line breakdown and a savings chart. Write up the customer conversations.
 
 ## Day 5 — 2026-12-22
 **Hours worked:** 
