@@ -20,9 +20,10 @@
  * Caching and batch are per-token discounts on whatever model ends up serving the
  * request. The committed-capacity discount is a commercial term applied last.
  */
+import { usd } from "./format";
 import { MODELS, getModel, type ModelPrice } from "./pricing";
 import { tierFor, type Tier } from "./tiers";
-import { QUALITY_LABELS, type QualityLevel, type TaskType, type Workload, type WorkloadLine } from "./workload";
+import { QUALITY_LABELS, TASK_LABELS, type QualityLevel, type TaskType, type Workload, type WorkloadLine } from "./workload";
 
 export const ASSUMPTIONS = {
   /** Share of prefix tokens served from cache; the rest are cache writes (TTL expiries, cold starts). */
@@ -129,7 +130,6 @@ function cheapestBy(models: ModelPrice[], cost: (m: ModelPrice) => number): Mode
   return [...models].sort((a, b) => cost(a) - cost(b) || a.id.localeCompare(b.id))[0];
 }
 
-const usd = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 
 export function analyseLine(line: WorkloadLine): LineResult {
   const current = getModel(line.modelId);
@@ -193,7 +193,12 @@ export function analyseLine(line: WorkloadLine): LineResult {
   };
 
   let reason: string;
-  if (rec.id !== current.id) {
+  if (belowQualityBar && rec.id === current.id) {
+    const fix = cheapestBy(eligible, (m) => monthlyCost(m, line, none));
+    reason = fix
+      ? `${current.name} is below your "${QUALITY_LABELS[line.quality].toLowerCase()}" bar for ${TASK_LABELS[line.taskType].toLowerCase()}. The cheapest model that meets it is ${fix.name} at ${usd(monthlyCost(fix, line, none))}/mo, so the savings shown keep your current model.`
+      : `${current.name} is below the quality bar you picked for this task.`;
+  } else if (rec.id !== current.id) {
     reason = `${rec.name} meets your "${QUALITY_LABELS[line.quality].toLowerCase()}" bar for this task and costs ${usd(C1)}/mo instead of ${usd(C0)}/mo at list price.`;
   } else if (routeTarget) {
     reason = `Keep ${current.name}, but send about ${Math.round(e * 100)}% of easy requests to ${routeTarget.name}.`;

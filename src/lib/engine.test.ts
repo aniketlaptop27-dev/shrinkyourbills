@@ -122,3 +122,14 @@ describe("cost engine", () => {
     expect(big.annualSavings).toBeCloseTo(big.monthlySavings * 12, 6);
   });
 });
+
+describe("engine honesty", () => {
+  it("never claims a model below the quality bar is good enough", () => {
+    // Haiku is tier 3 for code generation, below the "good enough" bar (tier 2),
+    // and every model that meets the bar is more expensive.
+    const r = analyseLine(line({ modelId: "claude-haiku-5-5", taskType: "codegen", requestsPerMonth: 40_000 }));
+    expect(r.belowQualityBar).toBe(true);
+    expect(r.reason).toContain("below");
+    expect(r.reason).not.toContain("already the cheapest model that meets your bar");
+  });
+});
