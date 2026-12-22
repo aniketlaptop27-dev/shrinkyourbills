@@ -12,7 +12,7 @@ cp .env.example .env.local   # fill in keys when the AI intake and lead capture 
 npm run dev                  # http://localhost:3000
 ```
 
-Checks (the same ones CI runs on every push to `main`):
+Checks (the same ones CI runs on every push to `main`):git push
 
 ```bash
 npm run lint
