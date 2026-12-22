@@ -1,22 +1,38 @@
+import { Suspense } from "react";
+import Calculator from "@/components/Calculator";
 import { MODELS, PRICING_CHECKED_ON } from "@/lib/pricing";
 
-// Day 1 placeholder: proves the deploy pipeline and the price catalog work.
-// The workload form and results page replace this on Days 2-3.
 export default function Home() {
   const providers = new Set(MODELS.map((m) => m.provider)).size;
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center gap-6 px-6 py-16">
-      <p className="text-sm font-medium uppercase tracking-widest text-emerald-700">ShrinkYourBills · coming soon</p>
-      <h1 className="text-4xl font-bold tracking-tight text-zinc-900 sm:text-5xl">
-        Find out what your LLM bill should be.
-      </h1>
-      <p className="text-lg text-zinc-700">
-        Describe your workload and see which cheaper models, caching and batch options would cut your API spend,
-        with every price linked to its source.
-      </p>
-      <p className="text-sm text-zinc-600">
-        Tracking {MODELS.length} models from {providers} providers. Prices checked {PRICING_CHECKED_ON}.
-      </p>
+    <main className="mx-auto flex w-full max-w-4xl flex-col gap-10 px-4 py-10 sm:px-6 sm:py-14">
+      <header className="flex flex-col gap-4">
+        <p className="text-sm font-semibold uppercase tracking-widest text-emerald-800">Free LLM cost check</p>
+        <h1 className="text-4xl font-bold tracking-tight text-zinc-900 sm:text-5xl">
+          Find out what your LLM bill should be.
+        </h1>
+        <p className="max-w-2xl text-lg text-zinc-700">
+          Tell us how you use LLM APIs. We show which cheaper models, caching and batch options would cut your bill,
+          with every price linked to its source.
+        </p>
+        <p className="text-sm text-zinc-600">
+          {MODELS.length} models from {providers} providers &middot; prices checked {PRICING_CHECKED_ON} &middot; no
+          sign-up needed
+        </p>
+      </header>
+
+      <Suspense fallback={<CalculatorSkeleton />}>
+        <Calculator />
+      </Suspense>
     </main>
+  );
+}
+
+function CalculatorSkeleton() {
+  return (
+    <div aria-hidden="true" className="flex flex-col gap-6">
+      <div className="h-48 rounded-2xl bg-zinc-100" />
+      <div className="h-96 rounded-2xl bg-zinc-100" />
+    </div>
   );
 }
