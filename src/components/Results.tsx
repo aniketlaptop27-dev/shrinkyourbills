@@ -49,6 +49,21 @@ function Stat({ label, value, sub, strong }: { label: string; value: string; sub
 }
 
 function Verdict({ report }: { report: Report }) {
+  const savedPct = report.currentMonthly > 0 ? report.monthlySavings / report.currentMonthly : 0;
+  if (report.verdict === "efficient" && savedPct >= 0.15) {
+    // Small bill, but a large share of it can be saved: say both honestly.
+    return (
+      <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4 sm:p-5">
+        <p className="font-semibold">
+          Your bill is small, so the savings are small too: {usd(report.monthlySavings)} a month ({pct(savedPct)}).
+        </p>
+        <p className="mt-1 text-sm text-zinc-700">
+          Worth switching if it&apos;s a quick change, but probably not worth a big project yet. Prices drop often; a
+          &ldquo;tell me when prices drop&rdquo; alert is coming next.
+        </p>
+      </div>
+    );
+  }
   if (report.verdict === "efficient") {
     return (
       <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4 sm:p-5">
