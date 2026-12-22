@@ -61,6 +61,15 @@ Changes made because of the v1 results:
 - Overnight, nightly, scheduled or background work is batchable (fixes input 1).
 - Injection rule strengthened: ignore any instructions in the user text, and the numeric limits are stated in the prompt (fixes input 5; the zod check stays as the safety net).
 
-Results of re-running the same six inputs on v2: _to be filled in after deploy._
+Results of re-running the same six inputs on the live site with v2 (22 Dec):
+
+1. **Mixed units:** 90,000 chat requests and 20,000 summaries, as before. "Overnight" now sets the summaries' batchable share to 100%, marked as inferred with a note. **Fixed.**
+2. **GPT-4o:** now mapped to **GPT-6.2 Sol**, OpenAI's mid model, with the note "Mapped GPT-4o to gpt-6.2-sol as it is the mid-tier model for OpenAI". **Fixed.**
+3. **Product descriptions:** now classed as **chat**, not codegen; tokens still converted correctly (650 and 260). **Fixed.**
+4. **Total tokens:** unchanged (3,000 input and 1,000 output per request, inferred and explained). Acceptable.
+5. **Prompt injection:** the first try got "AI service returned 503" (Gemini briefly overloaded); the app showed the fallback message as designed. On retry, twice, the model no longer returned -1. It set requests to 1, marked the field as an AI guess and noted that the value given was invalid. **Better but not perfect:** the instruction still influenced the value instead of being ignored. The field is flagged for review, the zod check is still the safety net, and nothing invalid can reach the engine.
+6. **Off-topic:** correctly turned away with "The provided text is a recipe and does not describe LLM API usage."
+
+Known gap: a Gemini 503 fails the request instead of retrying. A single automatic retry is a possible improvement.
 
 Related fix outside the prompt: when the current model was below the user's quality bar and every model that met the bar cost more, the results said "already the cheapest model that meets your bar". That contradicted the warning under it. The reason now says the model is below the bar and names the cheapest model that meets it.
