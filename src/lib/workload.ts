@@ -49,6 +49,8 @@ export type WorkloadLine = z.infer<typeof WorkloadLineSchema>;
 
 export const WorkloadSchema = z.object({
   lines: z.array(WorkloadLineSchema).min(1).max(10),
+  /** Optional: monthly active users, to show cost per user (asked for in customer conversation 2). */
+  activeUsers: z.number().int().min(1).max(1_000_000_000).optional(),
 });
 export type Workload = z.infer<typeof WorkloadSchema>;
 

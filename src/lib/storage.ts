@@ -63,3 +63,23 @@ export function saveLines(lines: FormLine[]): void {
     // Private mode or storage full: the app still works, it just won't persist.
   }
 }
+
+const USERS_KEY = "shrinkyourbills:activeUsers:v1";
+
+export function loadActiveUsers(): number | undefined {
+  try {
+    const n = Number(localStorage.getItem(USERS_KEY));
+    return Number.isInteger(n) && n >= 1 && n <= 1_000_000_000 ? n : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function saveActiveUsers(n: number | undefined): void {
+  try {
+    if (n === undefined) localStorage.removeItem(USERS_KEY);
+    else localStorage.setItem(USERS_KEY, String(n));
+  } catch {
+    // Ignore: persistence is a convenience.
+  }
+}

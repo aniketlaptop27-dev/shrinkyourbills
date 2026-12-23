@@ -1,4 +1,4 @@
-import { ASSUMPTIONS, type LineResult, type Report } from "@/lib/engine";
+import { ASSUMPTIONS, monthlyCost, shareOfBill, type LineResult, type Report } from "@/lib/engine";
 import { pct, usd } from "@/lib/format";
 import { getModel, PRICING_CHECKED_ON } from "@/lib/pricing";
 import { TIER_LABELS } from "@/lib/tiers";
@@ -19,6 +19,13 @@ export default function Results({ report }: { report: Report }) {
         <Stat label="Saved per year" value={usd(report.annualSavings)} sub="on your own, before Meterline" />
       </dl>
 
+      {report.perUser && (
+        <p className="rounded-2xl border border-zinc-200 px-4 py-3 text-sm text-zinc-800">
+          Cost per active user: <strong>{usd(report.perUser.current)}</strong> a month now,{" "}
+          <strong className="text-emerald-800">{usd(report.perUser.optimised)}</strong> after the changes below.
+        </p>
+      )}
+
       <Verdict report={report} />
 
       <div className="rounded-2xl border border-zinc-200 p-4 sm:p-6">
@@ -27,9 +34,9 @@ export default function Results({ report }: { report: Report }) {
       </div>
 
       <div className="flex flex-col gap-4">
-        <h3 className="text-lg font-semibold">Line by line</h3>
+        <h3 className="text-lg font-semibold">Line by line, most expensive first</h3>
         {report.lines.map((line, i) => (
-          <LineBreakdown key={i} line={line} />
+          <LineBreakdown key={i} line={line} share={shareOfBill(line, report)} />
         ))}
       </div>
 
@@ -97,14 +104,16 @@ function Verdict({ report }: { report: Report }) {
   );
 }
 
-function LineBreakdown({ line }: { line: LineResult }) {
+function LineBreakdown({ line, share }: { line: LineResult; share: number }) {
   const current = getModel(line.currentModelId);
   const rec = getModel(line.recommendedModelId);
   const switched = current.id !== rec.id;
   return (
     <article className="rounded-2xl border border-zinc-200 p-4 sm:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h4 className="font-semibold">{line.label}</h4>
+        <h4 className="font-semibold">
+          {line.label} <span className="font-normal text-zinc-600">&middot; {pct(share)} of your bill</span>
+        </h4>
         <p className="text-sm text-zinc-700">
           {usd(line.currentMonthly)}/mo &rarr;{" "}
           <strong className="text-emerald-800">{usd(line.optimisedMonthly)}/mo</strong>
@@ -132,6 +141,13 @@ function LineBreakdown({ line }: { line: LineResult }) {
           Heads up: your current model is below the quality bar you picked for this task.
         </p>
       )}
+      {(switched || line.routing) && (
+        <p className="mt-2 text-sm text-zinc-700">
+          Before switching everything, check your prompts still work on the new model, then try it on 5&ndash;10% of
+          traffic and compare the outputs.
+        </p>
+      )}
+      <ShowTheMaths line={line} />
       {line.topOptions.length > 0 && (
         <details className="mt-3 text-sm">
           <summary className="cursor-pointer font-medium text-zinc-800">Top {line.topOptions.length} options</summary>
@@ -170,6 +186,57 @@ function Assumptions() {
         <li>Meterline&apos;s committed discount is a flat {pct(ASSUMPTIONS.committedDiscount)}, shown separately.</li>
         <li>Quality tiers come from public benchmarks (see MODEL_TIERS.md). Test a cheaper model on your own prompts first.</li>
       </ul>
+    </details>
+  );
+}
+
+/** Every number behind a line's estimate, so it can be checked rather than trusted (customer conversation 1). */
+function ShowTheMaths({ line }: { line: LineResult }) {
+  const l = line.input;
+  const m = getModel(line.currentModelId);
+  const n = (x: number) => x.toLocaleString("en-US");
+  const perMillion = (x: number) => `$${x.toLocaleString("en-US", { maximumFractionDigits: 3 })}`;
+  const inputCost = (l.requestsPerMonth * l.inputTokens * m.input) / 1_000_000;
+  const outputCost = (l.requestsPerMonth * l.outputTokens * m.output) / 1_000_000;
+  const listTotal = monthlyCost(m, l, { cache: false, batch: false });
+  const prefix = Math.round(l.cachedPrefixShare * l.inputTokens);
+
+  return (
+    <details className="mt-3 text-sm">
+      <summary className="cursor-pointer font-medium text-zinc-800">Show the maths</summary>
+      <ul className="mt-2 flex flex-col gap-1 rounded-lg bg-zinc-50 px-3 py-2 tabular-nums text-zinc-800">
+        <li>
+          Input: {n(l.requestsPerMonth)} requests &times; {n(l.inputTokens)} tokens &times; {perMillion(m.input)} per 1M ={" "}
+          {usd(inputCost)}
+        </li>
+        <li>
+          Output: {n(l.requestsPerMonth)} requests &times; {n(l.outputTokens)} tokens &times; {perMillion(m.output)} per 1M ={" "}
+          {usd(outputCost)}
+        </li>
+        <li>
+          Current cost at list price ({m.name}): <strong>{usd(listTotal)}/mo</strong>
+        </li>
+        <li>
+          Repeated prefix: {n(prefix)} tokens per request
+          {m.cacheRead === null
+            ? " (no published cache price for this model)"
+            : prefix < ASSUMPTIONS.minCacheablePrefixTokens
+              ? ` (under ${n(ASSUMPTIONS.minCacheablePrefixTokens)}, so not cached)`
+              : `, ${pct(ASSUMPTIONS.cacheHitRate)} read from cache at ${perMillion(m.cacheRead)} per 1M`}
+        </li>
+        <li>
+          Can wait 24h: {pct(l.batchableShare)} of requests
+          {m.batchDiscount > 0 ? `, batch discount ${pct(m.batchDiscount)}` : " (no batch discount for this model)"}
+        </li>
+        <li>
+          Savings by lever: model {usd(line.savings.downgrade)}, routing {usd(line.savings.routing)}, caching{" "}
+          {usd(line.savings.caching)}, batch {usd(line.savings.batch)} = {usd(line.currentMonthly - line.optimisedMonthly)}/mo
+        </li>
+      </ul>
+      <p className="mt-2 text-xs text-zinc-600">
+        Prices per 1M tokens from {m.sourceUrl.replace(/^https:\/\//, "")}. Token counts are yours; we can&apos;t see
+        how a provider counts them, so compare these numbers with your own usage dashboard.
+      </p>
     </details>
   );
 }

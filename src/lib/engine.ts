@@ -111,6 +111,8 @@ export interface LeverSavings {
 
 export interface LineResult {
   label: string;
+  /** The workload line this result was computed from (used by "Show the maths"). */
+  input: WorkloadLine;
   currentModelId: string;
   recommendedModelId: string;
   routing: { targetModelId: string; share: number } | null;
@@ -180,7 +182,7 @@ export function analyseLine(line: WorkloadLine): LineResult {
               ? "Top quality tier; the most expensive of the three."
               : m.openWeight
                 ? "Open-weight model on a hosted provider; easy to self-host later."
-                : `Tier ${tier} for this task: test it on real prompts before switching everything.`,
+                : `Tier ${tier} for this task: check your prompts still work, then try it on a small slice of traffic first.`,
       };
     });
 
@@ -210,6 +212,7 @@ export function analyseLine(line: WorkloadLine): LineResult {
 
   return {
     label: line.label,
+    input: line,
     currentModelId: current.id,
     recommendedModelId: rec.id,
     routing: routeTarget ? { targetModelId: routeTarget.id, share: e } : null,
@@ -234,10 +237,18 @@ export interface Report {
   annualSavings: number;
   leverTotals: LeverSavings;
   verdict: Verdict;
+  /** Cost per active user per month, when the user gave an active-user count. */
+  perUser: { current: number; optimised: number } | null;
+}
+
+/** A line's share (0-1) of the current total bill. */
+export function shareOfBill(line: LineResult, report: Report): number {
+  return report.currentMonthly > 0 ? line.currentMonthly / report.currentMonthly : 0;
 }
 
 export function analyseWorkload(workload: Workload): Report {
-  const lines = workload.lines.map(analyseLine);
+  // Most expensive feature first, so the biggest cost driver is the first thing users see.
+  const lines = workload.lines.map(analyseLine).sort((a, b) => b.currentMonthly - a.currentMonthly);
   const sum = (f: (l: LineResult) => number) => lines.reduce((acc, l) => acc + f(l), 0);
   const currentMonthly = sum((l) => l.currentMonthly);
   const optimisedMonthly = sum((l) => l.optimisedMonthly);
@@ -265,5 +276,8 @@ export function analyseWorkload(workload: Workload): Report {
     annualSavings: monthlySavings * 12,
     leverTotals,
     verdict,
+    perUser: workload.activeUsers
+      ? { current: currentMonthly / workload.activeUsers, optimised: optimisedMonthly / workload.activeUsers }
+      : null,
   };
 }
