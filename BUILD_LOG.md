@@ -38,8 +38,8 @@ I also added a rate limit, a cap on input length, PROMPTS.md and the Gemini key 
 **Tomorrow:** Tomorrow i will add these three things, 1. lead capture with Supabase and Resend then 2. rate limits that survive server restarts then 3. a shareable report link with a preview image then 4. GTM, UNIT_ECONOMICS, METRICS and LANDING_COPY and then 5. CUSTOMER_CONVERSATIONS.md, written up from my real chats
 
 ## Day 6 — 2026-12-23
-**Hours worked:** 
-**Shipped today:** 
-**Learned:** 
-**Stuck on:** 
-**Tomorrow:**
+**Hours worked:** 8
+**Shipped today:** Lead capture (email signups saved in Supabase, report email sent through Resend), a "tell me when prices drop" signup for small bills, and shareable report links with names removed and a preview image for LinkedIn and X. Rate limits and a hard $1/day ai budget now live in the database. My customer conversations led to three product changes: "Show the maths" on every line, cost per active user, and each feature's share of the bill with a small-rollout tip. I also wrote GTM, UNIT_ECONOMICS, METRICS, LANDING_COPY and CUSTOMER_CONVERSATIONS. 32 tests pass
+**Learned:** After deploying, signup, sharing and even the AI intake failed. i hadn't run the SQL script, so the tables didn't exist. Once i ran it, the intake worked but saving reports still failed, which meant the key and URL were fine and the problem was permissions. Newer supabase projects don't automatically give the server key access to new tables. Explicit grants fixed it, and I added error logging so the real cause shows up in Vercel's logs next time
+**Stuck on:** Email only reaches my own address, because Resend's test sender can't email anyone else until i verify a domain. Signups from other addresses are still saved, and those people see their report link on screen. A missing share link shows "not found" but returns status 200, because the page has already started streaming
+**Tomorrow:** README with Decisions and screenshots, ARCHITECTURE.md, TESTS.md, RETRO.md, the demo video and then submitting the project
