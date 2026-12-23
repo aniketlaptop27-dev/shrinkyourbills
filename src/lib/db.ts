@@ -16,19 +16,32 @@ export function dbConfigured(): boolean {
 
 async function request<T>(path: string, init: RequestInit & { prefer?: string } = {}): Promise<T> {
   const base = process.env[URL_ENV];
-  const key = process.env[KEY_ENV];
+  const key = process.env[KEY_ENV]?.trim();
   if (!base || !key) throw new DbError("Database is not configured.");
 
   const headers: Record<string, string> = { apikey: key, "Content-Type": "application/json" };
   if (init.prefer) headers.Prefer = init.prefer;
 
-  const res = await fetch(`${base.replace(/\/$/, "")}/rest/v1/${path}`, {
-    ...init,
-    headers,
-    cache: "no-store",
-    signal: AbortSignal.timeout(8_000),
-  });
-  if (!res.ok) throw new DbError(`Database request failed (${res.status}).`);
+  const table = path.split("?")[0];
+  let res: Response;
+  try {
+    res = await fetch(`${base.trim().replace(/\/$/, "")}/rest/v1/${path}`, {
+      ...init,
+      headers,
+      cache: "no-store",
+      signal: AbortSignal.timeout(8_000),
+    });
+  } catch (err) {
+    // Shows in Vercel > Logs. Usually a wrong SUPABASE_URL.
+    console.error(`[db] ${table}: network error: ${err instanceof Error ? err.message : String(err)}`);
+    throw new DbError("Database unreachable.");
+  }
+  if (!res.ok) {
+    // Shows in Vercel > Logs. 401 = wrong key; 404 / PGRST202 / 42P01 = supabase/schema.sql not run.
+    const detail = (await res.text().catch(() => "")).slice(0, 300);
+    console.error(`[db] ${table}: HTTP ${res.status}: ${detail}`);
+    throw new DbError(`Database request failed (${res.status}).`);
+  }
   const text = await res.text();
   return (text ? JSON.parse(text) : null) as T;
 }
