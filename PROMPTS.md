@@ -21,7 +21,10 @@ Tests for this are in `src/lib/intake.test.ts`.
 ## Abuse limits
 
 - Input capped at 2,000 characters (checked on the body size before parsing, and again by zod).
-- 10 intake calls per IP per hour, and 500 calls per day in total (`src/lib/guard.ts`). One call is about 2,500 input and 600 output tokens, roughly $0.0015, so the daily cap keeps AI spend under $1 a day, well below the $5 limit in the brief. Day 6 moves these counters to the database so they hold across server instances.
+- 10 intake calls per IP per hour, counted in Supabase (`hit_rate_limit` in `supabase/schema.sql`), so the limit holds across every server instance. IPs are stored only as a salted hash.
+- A hard daily AI budget of $1 (`DAILY_AI_CAP_USD` in `src/lib/limits.ts`), well under the $5/day in the brief. Each call's real token usage is priced and added to the `ai_spend` table; once today's total reaches the cap, the intake switches off until midnight UTC and users get the manual form. One call costs about $0.0015, so the cap allows roughly 650 calls a day.
+- If the database can't be reached, the intake fails closed (no AI call); the rest of the app keeps working.
+- In local development without Supabase, an in-memory version of the same limits is used (`src/lib/guard.ts`).
 
 ## Prompt v2 (current)
 
