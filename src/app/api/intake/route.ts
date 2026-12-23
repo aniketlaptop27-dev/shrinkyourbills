@@ -1,6 +1,6 @@
 import { callGemini, GeminiError } from "@/lib/gemini";
-import { checkIntakeAllowed } from "@/lib/guard";
 import { buildPrompt, IntakeRequestSchema, MAX_INTAKE_CHARS, parseIntakeReply } from "@/lib/intake";
+import { checkIntake, recordIntakeSpend } from "@/lib/limits";
 
 /** POST { text } → { lines, notes } or { error }. The UI falls back to the manual form on any error. */
 export async function POST(request: Request) {
@@ -21,12 +21,13 @@ export async function POST(request: Request) {
     return Response.json({ error: input.error.issues[0].message }, { status: 400 });
   }
 
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  const allowed = checkIntakeAllowed(ip);
+  // Per-IP limit and the daily AI budget, checked before any money is spent.
+  const allowed = await checkIntake(request);
   if (!allowed.ok) return Response.json({ error: allowed.error }, { status: allowed.status });
 
   try {
     const result = await callGemini(buildPrompt(input.data.text));
+    await recordIntakeSpend(result.inputTokens, result.outputTokens);
     const parsed = parseIntakeReply(result.text);
     if (!parsed.ok) return Response.json({ error: parsed.error }, { status: 422 });
     return Response.json(parsed.reply);
