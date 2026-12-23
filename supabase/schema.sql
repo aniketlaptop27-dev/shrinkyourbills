@@ -94,6 +94,13 @@ as $$
     set calls = ai_spend.calls + 1, cost_usd = ai_spend.cost_usd + excluded.cost_usd;
 $$;
 
+-- Table access for the server only. Newer Supabase projects don't grant new
+-- tables to the API roles automatically, so grant exactly what the app needs.
+grant usage on schema public to service_role;
+grant select, insert on table public.reports to service_role;
+grant select, insert on table public.leads to service_role;
+revoke all on table public.reports, public.leads, public.rate_counters, public.ai_spend from anon, authenticated;
+
 -- Only the server (service_role) may call these.
 revoke all on function public.hit_rate_limit(text, integer, integer) from public, anon, authenticated;
 revoke all on function public.ai_budget_ok(numeric) from public, anon, authenticated;
