@@ -4,7 +4,7 @@ ShrinkYourBills is a free tool from **Meterline** (the fictional company in the 
 
 **Live:** https://shrinkyourbills.vercel.app/
 
-**Demo video:** DEMO_LINK_HERE
+**Demo video:** https://youtu.be/icWKPQq5CQM
 
 > Built for the Credex / Meterline Web Development Intern Round 1 assignment, 18–24 Dec 2026.
 
