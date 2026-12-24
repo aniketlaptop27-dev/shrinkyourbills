@@ -133,3 +133,12 @@ describe("engine honesty", () => {
     expect(r.reason).not.toContain("already the cheapest model that meets your bar");
   });
 });
+
+describe("result wording", () => {
+  it("gives both the list price and the optimised price when caching or batch help", () => {
+    const r = analyseLine(line({ cachedPrefixShare: 0.6, batchableShare: 0.2 }));
+    expect(r.recommendedModelId).not.toBe("gpt-6.3-astra");
+    expect(r.reason).toContain("at list price");
+    expect(r.reason).toContain("with caching and batch");
+  });
+});

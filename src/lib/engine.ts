@@ -201,7 +201,11 @@ export function analyseLine(line: WorkloadLine): LineResult {
       ? `${current.name} is below your "${QUALITY_LABELS[line.quality].toLowerCase()}" bar for ${TASK_LABELS[line.taskType].toLowerCase()}. The cheapest model that meets it is ${fix.name} at ${usd(monthlyCost(fix, line, none))}/mo, so the savings shown keep your current model.`
       : `${current.name} is below the quality bar you picked for this task.`;
   } else if (rec.id !== current.id) {
-    reason = `${rec.name} meets your "${QUALITY_LABELS[line.quality].toLowerCase()}" bar for this task and costs ${usd(C1)}/mo instead of ${usd(C0)}/mo at list price.`;
+    // Say both prices, so the sentence matches the line's headline (which includes caching and batch).
+    reason =
+      `${rec.name} meets your "${QUALITY_LABELS[line.quality].toLowerCase()}" bar for this task. ` +
+      `It costs ${usd(C1)}/mo at list price instead of ${usd(C0)}/mo` +
+      (C1 - C4 > 0.005 ? `, and ${usd(C4)}/mo with caching and batch.` : ".");
   } else if (routeTarget) {
     reason = `Keep ${current.name}, but send about ${Math.round(e * 100)}% of easy requests to ${routeTarget.name}.`;
   } else if (C0 - C4 > 0.005) {

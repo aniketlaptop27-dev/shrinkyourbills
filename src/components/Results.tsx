@@ -82,6 +82,20 @@ function Verdict({ report }: { report: Report }) {
       </div>
     );
   }
+  if (report.verdict === "meterline" && report.leverTotals.committed < report.monthlySavings * 0.1) {
+    // Big savings that leave a small bill: Meterline's 20% adds little, so say so.
+    return (
+      <div className="rounded-2xl border border-sky-700 bg-sky-50 p-4 sm:p-5">
+        <p className="font-semibold text-sky-950">
+          Most of this you can do on your own: {usd(report.monthlySavings)} a month.
+        </p>
+        <p className="mt-1 text-sm text-sky-950">
+          At this size, a Meterline committed-capacity plan would only take {usd(report.leverTotals.committed)}/mo more
+          off. It matters most for bills that stay large after optimising.
+        </p>
+      </div>
+    );
+  }
   if (report.verdict === "meterline") {
     return (
       <div className="rounded-2xl border border-sky-700 bg-sky-50 p-4 sm:p-5">
