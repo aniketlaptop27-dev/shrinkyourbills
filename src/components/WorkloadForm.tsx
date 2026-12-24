@@ -1,17 +1,8 @@
 "use client";
 
-import { getModel, MODELS, PROVIDERS, type Provider } from "@/lib/pricing";
+import { getModel, MODELS, PROVIDER_LABELS, PROVIDERS, type Provider } from "@/lib/pricing";
 import { freshLine, newId, toWorkloadLine, type FormLine } from "@/lib/storage";
 import { QUALITY_LABELS, QUALITY_LEVELS, TASK_LABELS, TASK_TYPES, WorkloadLineSchema } from "@/lib/workload";
-
-const PROVIDER_LABELS: Record<Provider, string> = {
-  openai: "OpenAI",
-  anthropic: "Anthropic",
-  google: "Google",
-  mistral: "Mistral",
-  deepseek: "DeepSeek",
-  groq: "Groq (open-weight)",
-};
 
 const MAX_LINES = 10;
 

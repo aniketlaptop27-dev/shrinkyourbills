@@ -23,17 +23,17 @@ export default function ShareButton({ workload }: { workload: Workload }) {
         return;
       }
       setUrl(data.url);
-      try {
-        await navigator.clipboard.writeText(data.url);
-        setMessage("Link copied.");
-      } catch {
-        setMessage("Link ready. Copy it below.");
-      }
+      setMessage((await copyText(data.url)) ? "Link copied." : "Link ready. Use the Copy button.");
     } catch {
       setMessage("Couldn't reach the server. Please try again.");
     } finally {
       setBusy(false);
     }
+  }
+
+  async function copyAgain() {
+    if (!url) return;
+    setMessage((await copyText(url)) ? "Link copied." : "Couldn't copy automatically. Select the link and copy it.");
   }
 
   return (
@@ -50,9 +50,18 @@ export default function ShareButton({ workload }: { workload: Workload }) {
         <span className="text-xs text-zinc-600">Use-case names are removed from shared links.</span>
       </div>
       {url && (
-        <a href={url} className="break-all text-sm font-medium text-emerald-800 underline underline-offset-4">
-          {url}
-        </a>
+        <div className="flex flex-wrap items-center gap-3">
+          <a href={url} className="break-all text-sm font-medium text-emerald-800 underline underline-offset-4">
+            {url}
+          </a>
+          <button
+            type="button"
+            onClick={copyAgain}
+            className="rounded-lg border border-zinc-300 px-3 py-1 text-sm font-semibold text-zinc-900 hover:border-zinc-500"
+          >
+            Copy
+          </button>
+        </div>
       )}
       {message && (
         <p role="status" className="text-sm text-zinc-700">
@@ -61,4 +70,14 @@ export default function ShareButton({ workload }: { workload: Workload }) {
       )}
     </div>
   );
+}
+
+/** Copies text to the clipboard; false when the browser blocks it (no permission, insecure page). */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
 }

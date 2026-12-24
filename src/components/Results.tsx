@@ -1,6 +1,6 @@
 import { ASSUMPTIONS, monthlyCost, shareOfBill, type LineResult, type Report } from "@/lib/engine";
 import { pct, usd } from "@/lib/format";
-import { getModel, PRICING_CHECKED_ON } from "@/lib/pricing";
+import { getModel, PRICING_CHECKED_ON, PRICING_SOURCES } from "@/lib/pricing";
 import { TIER_LABELS } from "@/lib/tiers";
 import LeverChart from "./LeverChart";
 
@@ -65,8 +65,8 @@ function Verdict({ report }: { report: Report }) {
           Your bill is small, so the savings are small too: {usd(report.monthlySavings)} a month ({pct(savedPct)}).
         </p>
         <p className="mt-1 text-sm text-zinc-700">
-          Worth switching if it&apos;s a quick change, but probably not worth a big project yet. Prices drop often; a
-          &ldquo;tell me when prices drop&rdquo; alert is coming next.
+          Worth switching if it&apos;s a quick change, but probably not worth a big project yet. Prices drop often:
+          use &ldquo;Tell me when prices drop&rdquo; below to hear when it&apos;s worth another look.
         </p>
       </div>
     );
@@ -77,7 +77,7 @@ function Verdict({ report }: { report: Report }) {
         <p className="font-semibold">Good news: your setup is already efficient.</p>
         <p className="mt-1 text-sm text-zinc-700">
           We found less than {usd(ASSUMPTIONS.efficientBelowUsd)} a month to save, so we won&apos;t pretend otherwise.
-          Prices drop often; a &ldquo;tell me when prices drop&rdquo; alert is coming next.
+          Prices drop often: use &ldquo;Tell me when prices drop&rdquo; below to hear when that changes.
         </p>
       </div>
     );
@@ -186,7 +186,16 @@ function Assumptions() {
     <details className="rounded-2xl border border-zinc-200 p-4 text-sm sm:p-5">
       <summary className="cursor-pointer font-semibold">Assumptions behind these numbers</summary>
       <ul className="mt-3 flex list-disc flex-col gap-1 pl-5 text-zinc-700">
-        <li>List prices checked on {PRICING_CHECKED_ON}, linked to each provider&apos;s official page in PRICING_SOURCES.md.</li>
+        <li>
+          List prices checked on {PRICING_CHECKED_ON} on each provider&apos;s official page:{" "}
+          {PRICING_SOURCES.map((s, i) => (
+            <span key={s.provider}>
+              {i > 0 && ", "}
+              <SourceLink url={s.url} label={s.label} />
+            </span>
+          ))}
+          .
+        </li>
         <li>
           Caching: {pct(ASSUMPTIONS.cacheHitRate)} of the repeated prefix is read from cache; only prefixes of{" "}
           {ASSUMPTIONS.minCacheablePrefixTokens.toLocaleString("en-US")}+ tokens are cached.
@@ -198,7 +207,16 @@ function Assumptions() {
         </li>
         <li>Batch discounts as published; Groq&apos;s batch and cache discounts don&apos;t combine; DeepSeek at peak prices.</li>
         <li>Meterline&apos;s committed discount is a flat {pct(ASSUMPTIONS.committedDiscount)}, shown separately.</li>
-        <li>Quality tiers come from public benchmarks (see MODEL_TIERS.md). Test a cheaper model on your own prompts first.</li>
+        <li>
+          Quality tiers come from public benchmarks
+          {REPO_URL ? (
+            <>
+              {" "}
+              (see <SourceLink url={`${REPO_URL}/blob/main/MODEL_TIERS.md`} label="MODEL_TIERS.md" />)
+            </>
+          ) : null}
+          . Test a cheaper model on your own prompts first.
+        </li>
       </ul>
     </details>
   );
@@ -248,9 +266,25 @@ function ShowTheMaths({ line }: { line: LineResult }) {
         </li>
       </ul>
       <p className="mt-2 text-xs text-zinc-600">
-        Prices per 1M tokens from {m.sourceUrl.replace(/^https:\/\//, "")}. Token counts are yours; we can&apos;t see
-        how a provider counts them, so compare these numbers with your own usage dashboard.
+        Prices per 1M tokens from <SourceLink url={m.sourceUrl} />. Token counts are yours; we can&apos;t see how a
+        provider counts them, so compare these numbers with your own usage dashboard.
       </p>
     </details>
+  );
+}
+
+/** Public GitHub repo, for links to the docs behind the numbers. Set NEXT_PUBLIC_REPO_URL in Vercel. */
+const REPO_URL = (process.env.NEXT_PUBLIC_REPO_URL ?? "").replace(/\/$/, "");
+
+function SourceLink({ url, label }: { url: string; label?: string }) {
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="font-medium text-emerald-800 underline underline-offset-2"
+    >
+      {label ?? url.replace(/^https?:\/\//, "")}
+    </a>
   );
 }

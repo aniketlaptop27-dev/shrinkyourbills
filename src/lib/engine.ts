@@ -201,15 +201,16 @@ export function analyseLine(line: WorkloadLine): LineResult {
       ? `${current.name} is below your "${QUALITY_LABELS[line.quality].toLowerCase()}" bar for ${TASK_LABELS[line.taskType].toLowerCase()}. The cheapest model that meets it is ${fix.name} at ${usd(monthlyCost(fix, line, none))}/mo, so the savings shown keep your current model.`
       : `${current.name} is below the quality bar you picked for this task.`;
   } else if (rec.id !== current.id) {
-    // Say both prices, so the sentence matches the line's headline (which includes caching and batch).
+    // Say both prices, so the sentence matches the line's headline, and name only the discounts that apply.
+    const extras = discountLabel(C2 - C3, C3 - C4);
     reason =
       `${rec.name} meets your "${QUALITY_LABELS[line.quality].toLowerCase()}" bar for this task. ` +
       `It costs ${usd(C1)}/mo at list price instead of ${usd(C0)}/mo` +
-      (C1 - C4 > 0.005 ? `, and ${usd(C4)}/mo with caching and batch.` : ".");
+      (extras ? `, and ${usd(C4)}/mo with ${extras}.` : ".");
   } else if (routeTarget) {
     reason = `Keep ${current.name}, but send about ${Math.round(e * 100)}% of easy requests to ${routeTarget.name}.`;
   } else if (C0 - C4 > 0.005) {
-    reason = `${current.name} is already the cheapest model that meets your bar; savings come from caching and batch pricing.`;
+    reason = `${current.name} is already the cheapest model that meets your bar; savings come from ${discountLabel(C2 - C3, C3 - C4) || "pricing"}.`;
   } else {
     reason = `${current.name} is already the cheapest option for this workload.`;
   }
@@ -284,4 +285,12 @@ export function analyseWorkload(workload: Workload): Report {
       ? { current: currentMonthly / workload.activeUsers, optimised: optimisedMonthly / workload.activeUsers }
       : null,
   };
+}
+
+/** "caching", "batch", "caching and batch" or "": only the discounts that actually lowered the price. */
+export function discountLabel(cachingSaving: number, batchSaving: number): string {
+  const parts: string[] = [];
+  if (cachingSaving > 0.005) parts.push("caching");
+  if (batchSaving > 0.005) parts.push("batch");
+  return parts.join(" and ");
 }

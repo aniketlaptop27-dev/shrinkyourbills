@@ -27,6 +27,15 @@ export const PROVIDERS = [
 ] as const;
 export type Provider = (typeof PROVIDERS)[number];
 
+export const PROVIDER_LABELS: Record<Provider, string> = {
+  openai: "OpenAI",
+  anthropic: "Anthropic",
+  google: "Google",
+  mistral: "Mistral",
+  deepseek: "DeepSeek",
+  groq: "Groq (open-weight)",
+};
+
 /** Size class within a provider's own line-up (not a quality judgement). */
 export type SizeClass = "flagship" | "mid" | "small";
 
@@ -101,3 +110,10 @@ export function getModel(id: string): ModelPrice {
 export function modelsFor(provider: Provider): ModelPrice[] {
   return MODELS.filter((m) => m.provider === provider);
 }
+
+/** One official pricing page per provider, for the source links in the results. */
+export const PRICING_SOURCES: { provider: Provider; label: string; url: string }[] = PROVIDERS.map((p) => ({
+  provider: p,
+  label: PROVIDER_LABELS[p],
+  url: MODELS.find((m) => m.provider === p)!.sourceUrl,
+}));

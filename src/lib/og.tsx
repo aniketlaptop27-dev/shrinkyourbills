@@ -6,6 +6,11 @@ import { REPORT_ID } from "./share";
 
 export const ogSize = { width: 1200, height: 630 };
 
+/** The homepage's preview card: the generic headline, no report numbers. */
+export function renderHomeImage(): ImageResponse {
+  return card("Find out what your LLM bill should be", "Free LLM cost check: cheaper models, caching and batch pricing");
+}
+
 /** The preview card shown when a report link is shared on LinkedIn, X or WhatsApp. */
 export async function renderReportImage(id: string): Promise<ImageResponse> {
   let headline = "See how much you could cut your LLM bill";
@@ -28,6 +33,10 @@ export async function renderReportImage(id: string): Promise<ImageResponse> {
     }
   }
 
+  return card(headline, sub);
+}
+
+function card(headline: string, sub: string): ImageResponse {
   return new ImageResponse(
     (
       <div

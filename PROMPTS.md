@@ -26,7 +26,7 @@ Tests for this are in `src/lib/intake.test.ts`.
 - If the database can't be reached, the intake fails closed (no AI call); the rest of the app keeps working.
 - In local development without Supabase, an in-memory version of the same limits is used (`src/lib/guard.ts`).
 
-## Prompt v2 (current)
+## Prompt v2
 
 Design choices:
 
@@ -76,3 +76,15 @@ Results of re-running the same six inputs on the live site with v2 (22 Dec):
 Known gap: a Gemini 503 fails the request instead of retrying. A single automatic retry is a possible improvement.
 
 Related fix outside the prompt: when the current model was below the user's quality bar and every model that met the bar cost more, the results said "already the cheapest model that meets your bar". That contradicted the warning under it. The reason now says the model is below the bar and names the cheapest model that meets it.
+
+### v3 (2026-12-24)
+
+Found while testing the live site end to end before submitting. For "a support chatbot … each has a 2,000-token system prompt", v2 set inputTokens to 2,000 (only the system prompt) and the repeated prefix to 100%. The user's own message was not counted, so the whole input looked cacheable and the caching saving was overstated. inputTokens was also not marked as a guess, even though the model worked it out.
+
+Changes:
+
+- **inputTokens is everything sent per request:** system prompt, shared context and the user's own message. When only the system prompt size is given, the model adds a typical message (chat 300, RAG 1,500, classification 200, code 500, agentic 1,000; for summarisation the document is the input).
+- **cachedPrefixShare = (system prompt + shared context) ÷ inputTokens,** so it is below 100% whenever a user message is part of the input, and never 100% for chat.
+- **Calculated numbers are guesses too:** any value the model completed or computed (such as inputTokens after adding a typical message) must be listed in `inferred`, so it gets an "AI guess" badge.
+
+Expected result for the same chatbot input: inputTokens about 2,300, repeated prefix about 87%, both marked "AI guess".

@@ -139,6 +139,8 @@ describe("result wording", () => {
     const r = analyseLine(line({ cachedPrefixShare: 0.6, batchableShare: 0.2 }));
     expect(r.recommendedModelId).not.toBe("gpt-6.3-astra");
     expect(r.reason).toContain("at list price");
-    expect(r.reason).toContain("with caching and batch");
+    // The recommended model (DeepSeek) has no batch discount, so only caching is named.
+    expect(r.reason).toContain("with caching.");
+    expect(r.reason).not.toContain("batch");
   });
 });
