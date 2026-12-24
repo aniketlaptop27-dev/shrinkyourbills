@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { analyseLine, discountLabel } from "./engine";
-import { buildPrompt, INTAKE_PROMPT_VERSION } from "./intake";
+import { buildPrompt, INTAKE_PROMPT_VERSION, parseIntakeReply } from "./intake";
 import { MODELS, PRICING_SOURCES, PROVIDERS } from "./pricing";
 import type { WorkloadLine } from "./workload";
 
@@ -48,5 +48,16 @@ describe("day 7 fixes from the live-site test", () => {
     const prompt = buildPrompt("x");
     expect(prompt).toContain("inputTokens is EVERYTHING sent per request");
     expect(prompt).toContain("never 1 for chat");
+    expect(prompt).toContain('"inferred" contains ONLY exact field names');
+  });
+
+  it("keeps a good reply when the model writes a phrase instead of a bare field name in inferred", () => {
+    const line = { ...chatbot, inputTokens: 2300, cachedPrefixShare: 0.87,
+      inferred: ["inputTokens (system prompt + typical message)", "cachedPrefixShare", "cachedPrefixShare"] };
+    const r = parseIntakeReply(JSON.stringify({ lines: [line] }));
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.reply.lines[0].inferred).toEqual(["inputTokens", "cachedPrefixShare"]);
+    // A phrase that names no field still fails, as before.
+    expect(parseIntakeReply(JSON.stringify({ lines: [{ ...line, inferred: ["price"] }] })).ok).toBe(false);
   });
 });

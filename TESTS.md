@@ -1,6 +1,6 @@
 # Tests
 
-38 tests in 6 files, run with Vitest. CI runs them on every push to `main`, together with lint and the TypeScript check.
+39 tests in 6 files, run with Vitest. CI runs them on every push to `main`, together with lint and the TypeScript check.
 
 ```bash
 npm test            # all tests once
@@ -74,7 +74,7 @@ The fallback limits used when Supabase isn't configured (local development).
 - Browser-level tests of the React components (form, results), which were checked by hand and with Playwright screenshots instead.
 - The API routes are tested end to end against the stand-in database, not in CI.
 
-## Day 7 fixes (src/lib/day7.test.ts): 5 tests
+## Day 7 fixes (src/lib/day7.test.ts): 6 tests
 
 Added after an end-to-end test of the live site found these problems.
 
@@ -83,3 +83,4 @@ Added after an end-to-end test of the live site found these problems.
 3. **No "caching" on a line with no repeated prefix.** An overnight summarisation line never mentions caching.
 4. **One https pricing link per provider.** The source links in "Show the maths" and the assumptions match each model's `sourceUrl`.
 5. **Intake prompt v3 counts the user's message in inputTokens.** The prompt says input is everything sent per request, and the cached prefix share is never 100% for chat.
+6. **A wordy "AI guess" entry doesn't throw away a good reply.** The first live run of prompt v3 put "inputTokens (system prompt + typical message)" in `inferred`, and the strict check rejected the whole reply. The parser now keeps the field name the phrase starts with; an entry that names no field (such as "price") still fails.

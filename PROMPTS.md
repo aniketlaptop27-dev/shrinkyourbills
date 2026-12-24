@@ -88,3 +88,5 @@ Changes:
 - **Calculated numbers are guesses too:** any value the model completed or computed (such as inputTokens after adding a typical message) must be listed in `inferred`, so it gets an "AI guess" badge.
 
 Expected result for the same chatbot input: inputTokens about 2,300, repeated prefix about 87%, both marked "AI guess".
+
+First live run of v3 (24 Dec): the reply was rejected (422) because the model wrote a phrase into `inferred` instead of the bare field name. The rule-8 example invited it. Fixes: the prompt now says `inferred` holds only exact field names (explanations go in `notes`), and the parser keeps the field a phrase starts with, so one wordy badge no longer discards an otherwise valid reply. Unknown entries still fail validation.
